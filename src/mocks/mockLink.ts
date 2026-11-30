@@ -12,6 +12,10 @@ function errorPayload(code: ErrorCode, message: string, correlationId: string) {
   return { errors: [{ message, extensions: { code, correlationId } }] };
 }
 
+function formatMockCurrency(amount: number, currency: string): string {
+  return `$${new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(amount)} ${currency}`;
+}
+
 function isAdmin(operation: Operation): boolean {
   const authorization = operation.getContext().headers?.Authorization as string | undefined;
   return Boolean(authorization?.includes('mock-admin'));
@@ -32,12 +36,12 @@ function makeAuthPayload(email: string, password: string): AuthPayload {
 export const mockLink = new ApolloLink((operation) =>
   new Observable((observer) => {
     const correlationId = (operation.getContext().headers?.['x-correlation-id'] as string) ?? generateUuidV4();
-    const delay = 300 + Math.floor(Math.random() * 301);
+    const name = operation.operationName;
+    const delay = name === 'OptimizeRoute' ? 1200 : 300 + Math.floor(Math.random() * 301);
 
     window.setTimeout(() => {
       try {
         const db = getMockDb();
-        const name = operation.operationName;
         const variables = operation.variables as Record<string, unknown>;
 
         if (adminMutations.has(name ?? '') && !isAdmin(operation)) {
@@ -296,10 +300,45 @@ export const mockLink = new ApolloLink((operation) =>
             }
           }
         } else if (name === 'OptimizeRoute') {
-          const input = variables.input as { originCityId: string; destinationCityId: string; criteria: string };
-          const origin = db.cities.find((city) => city.id === input.originCityId) ?? db.cities[0];
-          const destination = db.cities.find((city) => city.id === input.destinationCityId) ?? db.cities[3];
-          observer.next({ data: { optimizeRoute: { orderedStops: [{ cityId: origin.id, cityName: origin.nombre, order: 1, distanceKm: 0 }, { cityId: destination.id, cityName: destination.nombre, order: 2, distanceKm: 525 }], totalDistanceKm: 525, totalDurationMinutes: 420, estimatedCost: 15000, criteria: input.criteria } } });
+          const input = variables.input as { inicioId: string; destinoId: string; criterio?: 'CHEAPEST' | 'FASTEST' | 'BALANCED' };
+          const candidates = db.travels.filter((travel) =>
+            travel.activo
+            && travel.ruta.inicio.id === input.inicioId
+            && travel.ruta.destino.id === input.destinoId,
+          );
+          if (candidates.length === 0) {
+            observer.next(errorPayload('NOT_FOUND', 'No hay viajes activos disponibles entre las ciudades seleccionadas', correlationId));
+          } else {
+            const currencies = new Set(candidates.map((travel) => travel.divisa));
+            if (currencies.size > 1) {
+              observer.next(errorPayload('BAD_REQUEST', 'Los viajes deben tener la misma divisa', correlationId));
+            } else {
+              const criterio = input.criterio ?? 'BALANCED';
+              const sorted = [...candidates].sort((a, b) => {
+                if (criterio === 'CHEAPEST') return a.costo - b.costo;
+                if (criterio === 'FASTEST') return a.duracionMinutos - b.duracionMinutos;
+                const maxCost = Math.max(...candidates.map((item) => item.costo));
+                const maxDuration = Math.max(...candidates.map((item) => item.duracionMinutos));
+                const scoreA = (a.costo / (maxCost || 1)) + (a.duracionMinutos / (maxDuration || 1));
+                const scoreB = (b.costo / (maxCost || 1)) + (b.duracionMinutos / (maxDuration || 1));
+                return scoreA - scoreB;
+              });
+              const recommended = sorted[0];
+              const alternativas = sorted.slice(1, 4);
+              const origin = recommended.ruta.inicio.nombre;
+              const destination = recommended.ruta.destino.nombre;
+              const criterioText = criterio === 'CHEAPEST'
+                ? 'precio más bajo'
+                : criterio === 'FASTEST'
+                  ? 'menor tiempo de traslado'
+                  : 'equilibrio entre precio y duración';
+              const alternativesText = alternativas.length
+                ? ` También evalué ${alternativas.length} alternativa${alternativas.length === 1 ? '' : 's'} disponibles.`
+                : ' No encontré otras alternativas activas para esta ruta.';
+              const justificacion = `La opción recomendada para viajar de ${origin} a ${destination} prioriza el ${criterioText}. Sale a las ${recommended.horaSalida.slice(0, 5)}, dura ${recommended.duracionMinutos} minutos y cuesta ${formatMockCurrency(recommended.costo, recommended.divisa)} en el bus ${recommended.bus.patente} de ${recommended.bus.empresa}.${alternativesText}`;
+              observer.next({ data: { optimizeRoute: { recommended, justificacion, alternativas } } });
+            }
+          }
         } else {
           observer.next(errorPayload('NOT_FOUND', `Operación mock "${name}" no encontrada.`, correlationId));
         }

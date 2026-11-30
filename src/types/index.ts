@@ -1,5 +1,5 @@
 export type BusStatus = 'ACTIVO' | 'EN_MANTENCION' | 'INACTIVO';
-export type OptimizationCriteria = 'DISTANCE' | 'TIME' | 'COST';
+export type OptimizationCriteria = 'CHEAPEST' | 'FASTEST' | 'BALANCED';
 export type RoleName = 'ADMIN' | 'USER';
 
 export interface Role {
@@ -82,19 +82,10 @@ export interface Travel {
   bus: Bus;
 }
 
-export interface OptimizationStop {
-  cityId: string;
-  cityName: string;
-  order: number;
-  distanceKm: number;
-}
-
 export interface OptimizationResult {
-  orderedStops: OptimizationStop[];
-  totalDistanceKm: number;
-  totalDurationMinutes: number;
-  estimatedCost: number;
-  criteria: OptimizationCriteria;
+  recommended: Travel;
+  justificacion: string;
+  alternativas: Travel[];
 }
 
 export interface LoginInput { email: string; password: string }
@@ -114,4 +105,4 @@ export interface CreateBusInput { patente: string; empresa: string; driverId: st
 export interface TravelFilter { inicioId?: string; destinoId?: string; diaOperacion?: number; soloActivos?: boolean }
 export interface CreateTravelInput { rutaId: string; busId: string; costo: number; divisa: string; duracionMinutos: number; horaSalida: string; diasOperacion: number[] }
 export interface UpdateTravelInput { costo?: number; divisa?: string; duracionMinutos?: number; horaSalida?: string; diasOperacion?: number[]; activo?: boolean }
-export interface OptimizeRouteInput { originCityId: string; destinationCityId: string; criteria: OptimizationCriteria }
+export interface OptimizeRouteInput { inicioId: string; destinoId: string; criterio: OptimizationCriteria }
