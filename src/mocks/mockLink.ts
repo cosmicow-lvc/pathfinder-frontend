@@ -20,7 +20,7 @@ function isAdmin(operation: Operation): boolean {
 function makeAuthPayload(email: string, password: string): AuthPayload {
   const db = getMockDb();
   const user = db.users.find((item) => item.email === email);
-  if (!user || password.length < 6) throw new Error('Credenciales inválidas');
+  if (!user || db.credentials[email] !== password) throw new Error('Credenciales inválidas');
   return {
     accessToken: `mock-${user.roles.some((role) => role.nombre.toUpperCase() === 'ADMIN') ? 'admin' : 'user'}-${user.id}`,
     refreshToken: `refresh-${user.id}`,
@@ -58,25 +58,30 @@ export const mockLink = new ApolloLink((operation) =>
           try {
             observer.next({ data: { login: makeAuthPayload(email, password) } });
           } catch {
-            observer.next(errorPayload('UNAUTHENTICATED', 'Correo o contraseña incorrectos.', correlationId));
+            observer.next(errorPayload('UNAUTHENTICATED', 'Credenciales inválidas', correlationId));
           }
         } else if (name === 'Register') {
           const input = variables.input as { email: string; nombre: string; password: string };
           if (db.users.some((user) => user.email === input.email)) {
-            observer.next(errorPayload('BAD_REQUEST', 'El correo ya se encuentra registrado.', correlationId));
+            observer.next(errorPayload('BAD_REQUEST', 'El email ya está registrado', correlationId));
           } else if (input.password.length < 6) {
             observer.next(errorPayload('BAD_REQUEST', 'La contraseña debe tener al menos 6 caracteres.', correlationId));
           } else {
             const role = db.users[1].roles[0];
             const user = { id: `user-${Date.now()}`, email: input.email, nombre: input.nombre, activo: true, roles: [role], createdAt: new Date().toISOString() };
             db.users.push(user);
+            db.credentials[input.email] = input.password;
             saveMockDb(db);
             observer.next({ data: { register: { accessToken: `mock-user-${user.id}`, refreshToken: `refresh-${user.id}`, expiresAt: new Date(Date.now() + 3600000).toISOString(), user } } });
           }
         } else if (name === 'Me') {
           const authorization = operation.getContext().headers?.Authorization as string | undefined;
-          const user = db.users.find((item) => authorization?.includes(item.id)) ?? db.users[0];
-          observer.next({ data: { me: user } });
+          const user = db.users.find((item) => authorization?.includes(item.id));
+          if (!authorization || !user) {
+            observer.next(errorPayload('UNAUTHENTICATED', 'La sesión expiró. Inicia sesión nuevamente.', correlationId));
+          } else {
+            observer.next({ data: { me: user } });
+          }
         } else if (name === 'RefreshToken') {
           const refreshToken = variables.refreshToken as string;
           const user = db.users.find((item) => refreshToken === `refresh-${item.id}`);
@@ -89,9 +94,93 @@ export const mockLink = new ApolloLink((operation) =>
         } else if (name === 'Logout') {
           observer.next({ data: { logout: true } });
         } else if (name === 'Cities') {
-          observer.next({ data: { cities: db.cities } });
+          const pais = variables.pais as string | undefined;
+          const cities = pais ? db.cities.filter((city) => city.pais === pais) : db.cities;
+          observer.next({ data: { cities } });
+        } else if (name === 'CreateCity') {
+          const input = variables.input as { nombre: string; pais: string; region: string };
+          if (db.cities.some((city) => city.nombre.toLowerCase() === input.nombre.toLowerCase() && city.pais === input.pais)) {
+            observer.next(errorPayload('BAD_REQUEST', 'La ciudad ya existe en el país indicado.', correlationId));
+          } else {
+            const city = { id: `city-${Date.now()}`, nombre: input.nombre.trim(), pais: input.pais.trim(), region: input.region.trim(), activo: true };
+            db.cities.push(city);
+            saveMockDb(db);
+            observer.next({ data: { createCity: city } });
+          }
+        } else if (name === 'UpdateCity') {
+          const id = variables.id as string;
+          const input = variables.input as { nombre: string; pais: string; region: string };
+          const index = db.cities.findIndex((city) => city.id === id);
+          if (index === -1) {
+            observer.next(errorPayload('NOT_FOUND', 'La ciudad no fue encontrada.', correlationId));
+          } else if (db.cities.some((city) => city.id !== id && city.nombre.toLowerCase() === input.nombre.toLowerCase() && city.pais === input.pais)) {
+            observer.next(errorPayload('BAD_REQUEST', 'Ya existe una ciudad con esos datos.', correlationId));
+          } else {
+            db.cities[index] = { ...db.cities[index], nombre: input.nombre.trim(), pais: input.pais.trim(), region: input.region.trim() };
+            db.rutas = db.rutas.map((ruta) => ({
+              ...ruta,
+              inicio: ruta.inicio.id === id ? db.cities[index] : ruta.inicio,
+              destino: ruta.destino.id === id ? db.cities[index] : ruta.destino,
+            }));
+            saveMockDb(db);
+            observer.next({ data: { updateCity: db.cities[index] } });
+          }
+        } else if (name === 'DeleteCity') {
+          const id = variables.id as string;
+          const referenced = db.rutas.some((ruta) => ruta.inicio.id === id || ruta.destino.id === id)
+            || db.travels.some((travel) => travel.ruta.inicio.id === id || travel.ruta.destino.id === id);
+          if (referenced) {
+            observer.next(errorPayload('BAD_REQUEST', 'No se puede eliminar la ciudad porque está referenciada por rutas o viajes activos.', correlationId));
+          } else if (!db.cities.some((city) => city.id === id)) {
+            observer.next(errorPayload('NOT_FOUND', 'La ciudad no fue encontrada.', correlationId));
+          } else {
+            db.cities = db.cities.filter((city) => city.id !== id);
+            saveMockDb(db);
+            observer.next({ data: { deleteCity: true } });
+          }
         } else if (name === 'Rutas') {
-          observer.next({ data: { rutas: db.rutas } });
+          const inicioId = variables.inicioId as string | undefined;
+          const destinoId = variables.destinoId as string | undefined;
+          let rutas = [...db.rutas];
+          if (inicioId) rutas = rutas.filter((ruta) => ruta.inicio.id === inicioId);
+          if (destinoId) rutas = rutas.filter((ruta) => ruta.destino.id === destinoId);
+          observer.next({ data: { rutas } });
+        } else if (name === 'CreateRuta') {
+          const input = variables.input as { inicioId: string; destinoId: string };
+          const inicio = db.cities.find((city) => city.id === input.inicioId);
+          const destino = db.cities.find((city) => city.id === input.destinoId);
+          if (input.inicioId === input.destinoId) {
+            observer.next(errorPayload('BAD_REQUEST', 'La ciudad de origen debe ser diferente de la ciudad de destino.', correlationId));
+          } else if (!inicio || !destino) {
+            observer.next(errorPayload('NOT_FOUND', 'Una de las ciudades seleccionadas no fue encontrada.', correlationId));
+          } else if (db.rutas.some((ruta) => ruta.inicio.id === input.inicioId && ruta.destino.id === input.destinoId)) {
+            observer.next(errorPayload('BAD_REQUEST', 'La ruta ya existe.', correlationId));
+          } else {
+            const ruta = {
+              id: `ruta-${Date.now()}`,
+              inicio,
+              destino,
+              distanciaKm: 0,
+              duracionEstimadaMinutos: 0,
+              activa: true,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
+            db.rutas.push(ruta);
+            saveMockDb(db);
+            observer.next({ data: { createRuta: ruta } });
+          }
+        } else if (name === 'DeleteRuta') {
+          const id = variables.id as string;
+          if (db.travels.some((travel) => travel.ruta.id === id)) {
+            observer.next(errorPayload('BAD_REQUEST', 'No se puede eliminar la ruta porque tiene viajes asociados.', correlationId));
+          } else if (!db.rutas.some((ruta) => ruta.id === id)) {
+            observer.next(errorPayload('NOT_FOUND', 'La ruta no fue encontrada.', correlationId));
+          } else {
+            db.rutas = db.rutas.filter((ruta) => ruta.id !== id);
+            saveMockDb(db);
+            observer.next({ data: { deleteRuta: true } });
+          }
         } else if (name === 'Buses') {
           observer.next({ data: { buses: db.buses } });
         } else if (name === 'Drivers') {

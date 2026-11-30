@@ -1,4 +1,27 @@
 import { gql } from '@apollo/client';
 
-export const CITIES_QUERY = gql`query Cities { cities { id nombre region activo } }`;
-export const RUTAS_QUERY = gql`query Rutas { rutas { id inicio { id nombre } destino { id nombre } distanciaKm duracionEstimadaMinutos activa } }`;
+export const CITIES_QUERY = gql`
+  query Cities($pais: String) { cities(pais: $pais) { id nombre pais region } }
+`;
+export const CREATE_CITY_MUTATION = gql`
+  mutation CreateCity($input: CityInput!) { createCity(input: $input) { id nombre pais region } }
+`;
+export const UPDATE_CITY_MUTATION = gql`
+  mutation UpdateCity($id: ID!, $input: CityInput!) { updateCity(id: $id, input: $input) { id nombre pais region } }
+`;
+export const DELETE_CITY_MUTATION = gql`
+  mutation DeleteCity($id: ID!) { deleteCity(id: $id) }
+`;
+export const RUTAS_QUERY = gql`
+  query Rutas($inicioId: ID, $destinoId: ID) {
+    rutas(inicioId: $inicioId, destinoId: $destinoId) {
+      id inicio { id nombre pais region } destino { id nombre pais region }
+    }
+  }
+`;
+export const CREATE_RUTA_MUTATION = gql`
+  mutation CreateRuta($input: RutaInput!) { createRuta(input: $input) { id inicio { id nombre pais region } destino { id nombre pais region } } }
+`;
+export const DELETE_RUTA_MUTATION = gql`
+  mutation DeleteRuta($id: ID!) { deleteRuta(id: $id) }
+`;

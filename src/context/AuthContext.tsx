@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 import type { AuthPayload, LoginInput, RegisterInput, User } from '../types';
 import { LOGIN_MUTATION, LOGOUT_MUTATION, ME_QUERY, REFRESH_MUTATION, REGISTER_MUTATION } from '../graphql/auth';
@@ -30,26 +30,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const { refetch: meRefetch } = useQuery<{ me: User }>(ME_QUERY, { skip: true, fetchPolicy: 'network-only' });
 
-  const clearSession = () => {
+  const clearSession = useCallback(() => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('expiresAt');
     localStorage.removeItem('user');
     setUser(null);
-  };
+  }, []);
 
-  const persistAuth = (payload: AuthPayload) => {
+  const persistAuth = useCallback((payload: AuthPayload) => {
     localStorage.setItem('accessToken', payload.accessToken);
     localStorage.setItem('refreshToken', payload.refreshToken);
     localStorage.setItem('expiresAt', payload.expiresAt);
     localStorage.setItem('user', JSON.stringify(payload.user));
     setUser(payload.user);
-  };
+  }, []);
 
   useEffect(() => {
     const validateSession = async () => {
       const accessToken = localStorage.getItem('accessToken');
       if (!accessToken) {
+        setIsLoading(false);
+        return;
+      }
+      const expiresAt = localStorage.getItem('expiresAt');
+      if (expiresAt && Date.parse(expiresAt) <= Date.now()) {
+        const refreshToken = localStorage.getItem('refreshToken');
+        if (refreshToken) {
+          try {
+            const result = await refreshMutation({ variables: { refreshToken } });
+            if (result.data) persistAuth(result.data.refreshToken);
+            setIsLoading(false);
+            return;
+          } catch {
+            clearSession();
+            setIsLoading(false);
+            return;
+          }
+        }
+        clearSession();
         setIsLoading(false);
         return;
       }
@@ -76,27 +95,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     void validateSession();
-  }, []);
+  }, [clearSession, meRefetch, persistAuth, refreshMutation]);
 
-  const login = async (input: LoginInput) => {
+  const login = useCallback(async (input: LoginInput) => {
     const result = await loginMutation({ variables: { input } });
     if (!result.data) throw new Error('El servicio no devolvió datos de autenticación.');
     persistAuth(result.data.login);
     return result.data.login;
-  };
+  }, [loginMutation, persistAuth]);
 
-  const register = async (input: RegisterInput) => {
+  const register = useCallback(async (input: RegisterInput) => {
     const result = await registerMutation({ variables: { input } });
     if (!result.data) throw new Error('El servicio no devolvió datos de registro.');
     persistAuth(result.data.register);
     return result.data.register;
-  };
+  }, [persistAuth, registerMutation]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try { await logoutMutation(); } catch { /* local logout remains safe */ }
     clearSession();
     await client.clearStore();
-  };
+  }, [clearSession, client, logoutMutation]);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -106,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     register,
     logout,
-  }), [user, isLoading]);
+  }), [user, isLoading, login, register, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

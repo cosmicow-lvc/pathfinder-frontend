@@ -27,8 +27,9 @@ export interface AuthPayload {
 export interface City {
   id: string;
   nombre: string;
+  pais: string;
   region?: string;
-  activo: boolean;
+  activo?: boolean;
 }
 
 export interface Ruta {
@@ -96,8 +97,9 @@ export interface OptimizationResult {
 
 export interface LoginInput { email: string; password: string }
 export interface RegisterInput { email: string; nombre: string; password: string }
-export interface CreateCityInput { nombre: string; region?: string; activo?: boolean }
-export interface UpdateCityInput { nombre?: string; region?: string; activo?: boolean }
+export interface CityInput { nombre: string; pais: string; region: string }
+export interface CreateCityInput { nombre: string; pais: string; region: string }
+export interface UpdateCityInput { nombre: string; pais: string; region: string }
 export interface CreateRutaInput { inicioId: string; destinoId: string; distanciaKm: number; duracionEstimadaMinutos: number; activa?: boolean }
 export interface UpdateRutaInput { inicioId?: string; destinoId?: string; distanciaKm?: number; duracionEstimadaMinutos?: number; activa?: boolean }
 export interface CreateBusInput { patente: string; empresa: string; capacidad: number; estado: BusStatus; activo?: boolean; conductorId?: string }

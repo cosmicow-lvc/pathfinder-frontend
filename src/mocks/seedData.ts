@@ -4,6 +4,7 @@ export const MOCK_DB_KEY = 'pathfinder_mock_db';
 
 export interface MockDatabase {
   users: User[];
+  credentials: Record<string, string>;
   cities: City[];
   rutas: Ruta[];
   drivers: Driver[];
@@ -19,13 +20,13 @@ export function createSeedData(): MockDatabase {
   ];
   const users: User[] = [
     { id: 'user-admin', email: 'admin@pathfinder.cl', nombre: 'Ana Administradora', activo: true, roles: [roles[0]], createdAt: now },
-    { id: 'user-standard', email: 'usuario@pathfinder.cl', nombre: 'Lucas Usuario', activo: true, roles: [roles[1]], createdAt: now },
+    { id: 'user-standard', email: 'user@pathfinder.cl', nombre: 'Lucas Usuario', activo: true, roles: [roles[1]], createdAt: now },
   ];
   const cities: City[] = [
-    { id: 'city-coquimbo', nombre: 'Coquimbo', region: 'Coquimbo', activo: true },
-    { id: 'city-serena', nombre: 'La Serena', region: 'Coquimbo', activo: true },
-    { id: 'city-valpo', nombre: 'Valparaíso', region: 'Valparaíso', activo: true },
-    { id: 'city-santiago', nombre: 'Santiago', region: 'Metropolitana', activo: true },
+    { id: 'city-coquimbo', nombre: 'Coquimbo', pais: 'Chile', region: 'Coquimbo', activo: true },
+    { id: 'city-serena', nombre: 'La Serena', pais: 'Chile', region: 'Coquimbo', activo: true },
+    { id: 'city-valpo', nombre: 'Valparaíso', pais: 'Chile', region: 'Valparaíso', activo: true },
+    { id: 'city-santiago', nombre: 'Santiago', pais: 'Chile', region: 'Metropolitana', activo: true },
   ];
   const rutas: Ruta[] = [
     { id: 'ruta-1', inicio: cities[0], destino: cities[1], distanciaKm: 22, duracionEstimadaMinutos: 30, activa: true, createdAt: now, updatedAt: now },
@@ -44,12 +45,26 @@ export function createSeedData(): MockDatabase {
     { id: 'travel-1', costo: 12000, divisa: 'CLP', duracionMinutos: 30, horaSalida: '08:30', diasOperacion: [1, 2, 3, 4, 5], activo: true, createdAt: now, updatedAt: now, ruta: rutas[0], bus: buses[0] },
     { id: 'travel-2', costo: 18500, divisa: 'CLP', duracionMinutos: 390, horaSalida: '22:15', diasOperacion: [1, 3, 5, 7], activo: true, createdAt: now, updatedAt: now, ruta: rutas[1], bus: buses[1] },
   ];
-  return { users, cities, rutas, drivers, buses, travels };
+  const credentials = {
+    'admin@pathfinder.cl': 'admin123',
+    'user@pathfinder.cl': 'user123',
+  };
+  return { users, credentials, cities, rutas, drivers, buses, travels };
 }
 
 export function getMockDb(): MockDatabase {
   const stored = localStorage.getItem(MOCK_DB_KEY);
-  if (stored) return JSON.parse(stored) as MockDatabase;
+  if (stored) {
+    const db = JSON.parse(stored) as MockDatabase;
+    if (!db.credentials) {
+      db.credentials = {
+        'admin@pathfinder.cl': 'admin123',
+        'user@pathfinder.cl': 'user123',
+      };
+      saveMockDb(db);
+    }
+    return db;
+  }
   const seed = createSeedData();
   localStorage.setItem(MOCK_DB_KEY, JSON.stringify(seed));
   return seed;
