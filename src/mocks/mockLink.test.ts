@@ -5,7 +5,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { mockLink } from './mockLink';
 import { resetMockDb } from './seedData';
 
-function request(query: ReturnType<typeof gql>, variables: Record<string, unknown>, authorization?: string) {
+function request(
+  query: ReturnType<typeof gql>,
+  variables: Record<string, unknown>,
+  authorization?: string,
+  correlationId = 'prueba-123',
+) {
   return new Promise<Record<string, unknown>>((resolve, reject) => {
     const client = new ApolloClient({ cache: new InMemoryCache(), link: mockLink });
     execute(mockLink, {
@@ -14,7 +19,7 @@ function request(query: ReturnType<typeof gql>, variables: Record<string, unknow
       context: {
         headers: {
           Authorization: authorization,
-          'x-correlation-id': 'prueba-123',
+          ...(correlationId ? { 'x-correlation-id': correlationId } : {}),
         },
       },
     }, { client }).subscribe({
@@ -62,5 +67,16 @@ describe('mockLink contract behavior', () => {
         }),
       }),
     ]);
+  });
+
+  it('generates a correlation id when the request has no header', async () => {
+    const result = await request(gql`
+      mutation Login($input: LoginInput!) {
+        login(input: $input) { accessToken }
+      }
+    `, { input: { email: 'nadie@pathfinder.cl', password: 'incorrecta' } }, undefined, '');
+
+    const error = (result.errors as Array<{ extensions?: { correlationId?: string } }>)[0];
+    expect(error.extensions?.correlationId).toMatch(/^[0-9a-f-]{36}$/i);
   });
 });
