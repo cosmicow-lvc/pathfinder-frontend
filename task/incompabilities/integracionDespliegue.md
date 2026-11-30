@@ -1,7 +1,7 @@
 ### PROMPT 5 — Configurar conexión real, CORS y despliegue
 
 Actúa como un DevOps Engineer y desarrollador full-stack especializado en React, NestJS, Apollo Client y Docker.
-Antes de continuar, implementa las instrucciones de `taks/allprompts.md`
+Antes de continuar, implementa las instrucciones de `task/allprompts.md`
 Necesito preparar la integración real de `pathfinder-frontend` con `pathfinder-bff-gateway`.
 
 ### Paso 1: revisar configuración

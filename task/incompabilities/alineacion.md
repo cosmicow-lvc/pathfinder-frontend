@@ -1,7 +1,7 @@
 ### PROMPT 4 — Alinear completamente el frontend con el contrato GraphQL real
 
 Actúa como un desarrollador senior especializado en React, TypeScript, GraphQL y Apollo Client.
-Antes de continuar, implementa las instrucciones de `taks/allprompts.md`
+Antes de continuar, implementa las instrucciones de `task/allprompts.md`
 
 Necesito alinear `pathfinder-frontend` con el contrato GraphQL definitivo de `pathfinder-bff-gateway`. Los contratos de la aplicacion y su infraestructura los debes revisar en el directorio `pathfinder-infra` 
 

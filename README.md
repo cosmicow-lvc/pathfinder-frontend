@@ -46,16 +46,51 @@ docker run --rm -p 3001:80 \
   pathfinder-frontend:latest
 ```
 
-Dentro de Kubernetes, configura `VITE_GRAPHQL_URL` según el servicio o Ingress del BFF, por ejemplo:
+Dentro de Kubernetes, usa una URL pública o un host reenviado al puerto del BFF desde el navegador. El nombre DNS interno `bbf-gateway.pathfinder:3000` no es accesible directamente desde el navegador. Por ejemplo, con port-forward:
+
+```powershell
+kubectl port-forward -n pathfinder svc/bbf-gateway 3000:3000
+kubectl port-forward -n pathfinder svc/pathfinder-frontend 3001:3001
+```
+
+Configura entonces:
 
 ```text
-VITE_GRAPHQL_URL=http://bff-gateway.pathfinder:3000/graphql
+VITE_GRAPHQL_URL=http://localhost:3000/graphql
 VITE_USE_MOCKS=false
 ```
 
 ## Variables de entorno
 
+| Variable | Ejemplo | Uso |
+|---|---|---|
+| `VITE_GRAPHQL_URL` | `http://localhost:3000/graphql` | URL accesible desde el navegador para el BFF |
+| `VITE_USE_MOCKS` | `true` o `false` | `true` usa MockLink; `false` usa HttpLink |
+
 Las variables se generan en `/usr/share/nginx/html/env-config.js` al iniciar el contenedor. La misma imagen puede ejecutarse en modo mock o conectarse al BFF sin recompilar.
+
+## Ejecución con Docker Compose
+
+Desde `pathfinder-infra`:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.build.yml build
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d
+```
+
+Servicios publicados:
+
+- Frontend: `http://localhost:3001`
+- BFF: `http://localhost:3000/graphql`
+- Kafka UI: `http://localhost:8088`
+
+El frontend usa `http://localhost:3000/graphql`, no nombres internos como `bbf-gateway:3000`. Las direcciones `kafka:29092` y otros nombres internos son exclusivos de las comunicaciones entre contenedores.
+
+Para desarrollar con mocks sin el BFF:
+
+```powershell
+docker run --rm -p 3001:80 -e VITE_USE_MOCKS=true pathfinder-frontend:latest
+```
 
 ## Kubernetes
 

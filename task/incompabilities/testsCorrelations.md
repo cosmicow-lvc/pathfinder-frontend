@@ -1,7 +1,7 @@
 ### PROMPT 6 — Implementar pruebas E2E y validar correlationId
 
 Actúa como un QA Engineer senior especializado en pruebas E2E, NestJS, GraphQL, React y sistemas distribuidos.
-Antes de continuar, implementa las instrucciones de `taks/allprompts.md`
+Antes de continuar, implementa las instrucciones de `task/allprompts.md`
 
 Necesito agregar pruebas de integración y punta a punta para `pathfinder-bff-gateway` y `pathfinder-frontend`.
 
