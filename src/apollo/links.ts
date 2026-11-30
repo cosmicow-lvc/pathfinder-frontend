@@ -4,6 +4,7 @@ import { onError } from '@apollo/client/link/error';
 import { HttpLink } from '@apollo/client';
 import { mockLink } from '../mocks/mockLink';
 import { generateUuidV4 } from '../utils/formatters';
+import { getRuntimeEnv } from '../config/env';
 
 const authLink = setContext((_, previousContext) => {
   const accessToken = localStorage.getItem('accessToken');
@@ -36,9 +37,10 @@ export const errorLink = onError(({ error }) => {
   }));
 });
 
-const uri = import.meta.env.VITE_GRAPHQL_URL ?? 'http://localhost:3000/graphql';
+const runtimeEnv = getRuntimeEnv();
+const uri = runtimeEnv.graphqlUrl;
 const httpLink = new HttpLink({ uri });
-const useMocks = import.meta.env.VITE_USE_MOCKS === 'true';
+const useMocks = runtimeEnv.useMocks;
 
 export const terminalLink: ApolloLink = useMocks ? mockLink : httpLink;
 export const apolloLink = from([authLink, errorLink, terminalLink]);

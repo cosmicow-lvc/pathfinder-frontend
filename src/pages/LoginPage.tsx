@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
+import { getRuntimeEnv } from '../config/env';
 
 export function LoginPage() {
   const { isAuthenticated, isLoading, login, register } = useAuth();
@@ -57,7 +58,7 @@ export function LoginPage() {
           <label>Contraseña<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
           <button type="submit" className="button primary" disabled={submitting}>{submitting ? 'Procesando...' : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}</button>
         </form>
-        {import.meta.env.VITE_USE_MOCKS === 'true' && (
+        {getRuntimeEnv().useMocks && (
           <div className="quick-access">
             <strong>Acceso rápido</strong>
             <button type="button" onClick={() => { setEmail('admin@pathfinder.cl'); setPassword('admin123'); }}>

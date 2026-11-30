@@ -1,75 +1,62 @@
-# React + TypeScript + Vite
+# MS Pathfinder Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend React + TypeScript + Apollo Client para el sistema de gestión y optimización de transporte MS Pathfinder.
 
-Currently, two official plugins are available:
+## Desarrollo local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Por defecto, el proyecto puede usar datos simulados mediante `.env`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```env
+VITE_GRAPHQL_URL=http://localhost:3000/graphql
+VITE_USE_MOCKS=true
 ```
+
+Credenciales de prueba:
+
+- Admin: `admin@pathfinder.cl` / `admin123`
+- Usuario: `user@pathfinder.cl` / `user123`
+
+## Construcción Docker
+
+```bash
+docker build -t pathfinder-frontend:latest .
+```
+
+### Ejecución autónoma sin BFF
+
+```bash
+docker run --rm -p 3001:80 \
+  -e VITE_USE_MOCKS=true \
+  pathfinder-frontend:latest
+```
+
+Abre `http://localhost:3001`.
+
+### Ejecución conectada al BFF real
+
+```bash
+docker run --rm -p 3001:80 \
+  -e VITE_USE_MOCKS=false \
+  -e VITE_GRAPHQL_URL=http://localhost:3000/graphql \
+  pathfinder-frontend:latest
+```
+
+Dentro de Kubernetes, configura `VITE_GRAPHQL_URL` según el servicio o Ingress del BFF, por ejemplo:
+
+```text
+VITE_GRAPHQL_URL=http://bff-gateway.pathfinder:3000/graphql
+VITE_USE_MOCKS=false
+```
+
+## Variables de entorno
+
+Las variables se generan en `/usr/share/nginx/html/env-config.js` al iniciar el contenedor. La misma imagen puede ejecutarse en modo mock o conectarse al BFF sin recompilar.
+
+## Kubernetes
+
+Nginx expone el puerto `80` y el endpoint `/health` sirve para `livenessProbe` y `readinessProbe`. El despliegue debe crear los recursos en el namespace `pathfinder`.

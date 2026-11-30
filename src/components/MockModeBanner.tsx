@@ -1,8 +1,9 @@
 import { resetMockDb } from '../mocks/seedData';
 import { apolloClient } from '../apollo/client';
+import { getRuntimeEnv } from '../config/env';
 
 export function MockModeBanner() {
-  if (import.meta.env.VITE_USE_MOCKS !== 'true') return null;
+  if (!getRuntimeEnv().useMocks) return null;
   const reset = async () => {
     resetMockDb();
     await apolloClient.clearStore();
