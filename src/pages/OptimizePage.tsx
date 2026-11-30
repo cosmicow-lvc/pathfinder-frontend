@@ -100,7 +100,6 @@ export function OptimizePage() {
 
 function TravelRecommendation({ travel, criterio, justificacion }: { travel: Travel; criterio: OptimizationCriteria; justificacion: string }) {
   const criterionLabel = criterio === 'CHEAPEST' ? 'Más económico' : criterio === 'FASTEST' ? 'Más rápido' : 'Equilibrado';
-  const driver = travel.bus.driver ?? travel.bus.conductor;
   return (
     <article className="recommended-card">
       <div className="recommended-heading"><span>RECOMENDADO</span><small>Criterio aplicado: {criterionLabel}</small></div>
@@ -110,7 +109,7 @@ function TravelRecommendation({ travel, criterio, justificacion }: { travel: Tra
         <div><span>Duración</span><strong>{formatDuration(travel.duracionMinutos)}</strong></div>
         <div><span>Salida</span><strong>{travel.horaSalida.slice(0, 5)}</strong></div>
       </div>
-      <div className="recommended-bus"><span>Bus</span><strong>{travel.bus.patente} · {travel.bus.empresa}</strong>{driver && <small>Conductor: {driver.nombre}</small>}</div>
+      <div className="recommended-bus"><span>Bus</span><strong>{travel.bus.patente} · {travel.bus.empresa}</strong><small>Conductor: {travel.bus.driver.nombre}</small></div>
       <div className="day-badges">{travel.diasOperacion.map((day) => <span key={day}>{formatWeekDay(day)}</span>)}</div>
       <aside className="ai-justification"><span className="ai-symbol">✦</span><div><strong>Justificación de IA</strong><p>{justificacion}</p></div></aside>
     </article>

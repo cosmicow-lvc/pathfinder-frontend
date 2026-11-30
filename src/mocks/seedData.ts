@@ -23,23 +23,23 @@ export function createSeedData(): MockDatabase {
     { id: 'user-standard', email: 'user@pathfinder.cl', nombre: 'Lucas Usuario', activo: true, roles: [roles[1]], createdAt: now },
   ];
   const cities: City[] = [
-    { id: 'city-coquimbo', nombre: 'Coquimbo', pais: 'Chile', region: 'Coquimbo', activo: true },
-    { id: 'city-serena', nombre: 'La Serena', pais: 'Chile', region: 'Coquimbo', activo: true },
-    { id: 'city-valpo', nombre: 'Valparaíso', pais: 'Chile', region: 'Valparaíso', activo: true },
-    { id: 'city-santiago', nombre: 'Santiago', pais: 'Chile', region: 'Metropolitana', activo: true },
+    { id: 'city-coquimbo', nombre: 'Coquimbo', pais: 'Chile', region: 'Coquimbo' },
+    { id: 'city-serena', nombre: 'La Serena', pais: 'Chile', region: 'Coquimbo' },
+    { id: 'city-valpo', nombre: 'Valparaíso', pais: 'Chile', region: 'Valparaíso' },
+    { id: 'city-santiago', nombre: 'Santiago', pais: 'Chile', region: 'Metropolitana' },
   ];
   const rutas: Ruta[] = [
-    { id: 'ruta-1', inicio: cities[0], destino: cities[1], distanciaKm: 22, duracionEstimadaMinutos: 30, activa: true, createdAt: now, updatedAt: now },
-    { id: 'ruta-2', inicio: cities[1], destino: cities[2], distanciaKm: 430, duracionEstimadaMinutos: 390, activa: true, createdAt: now, updatedAt: now },
-    { id: 'ruta-3', inicio: cities[2], destino: cities[3], distanciaKm: 120, duracionEstimadaMinutos: 110, activa: true, createdAt: now, updatedAt: now },
+    { id: 'ruta-1', inicio: cities[0], destino: cities[1] },
+    { id: 'ruta-2', inicio: cities[1], destino: cities[2] },
+    { id: 'ruta-3', inicio: cities[2], destino: cities[3] },
   ];
   const drivers: Driver[] = [
-    { id: 'driver-1', nombre: 'Pedro Rojas', telefono: '+56 9 6123 4567', rut: '12.345.678-5', licencia: 'A2', activo: true, createdAt: now, updatedAt: now },
-    { id: 'driver-2', nombre: 'María González', telefono: '+56 9 6234 5678', rut: '14.234.567-8', licencia: 'A2', activo: true, createdAt: now, updatedAt: now },
+    { id: 'driver-1', nombre: 'Pedro Rojas', telefono: '+56 9 6123 4567', rut: '12.345.678-5', activo: true },
+    { id: 'driver-2', nombre: 'María González', telefono: '+56 9 6234 5678', rut: '14.234.567-8', activo: true },
   ];
   const buses: Bus[] = [
-    { id: 'bus-1', patente: 'ABCD-12', empresa: 'Turismo Norte', capacidad: 42, estado: 'ACTIVO', activo: true, conductorId: 'driver-1', conductor: drivers[0], driver: drivers[0], createdAt: now, updatedAt: now },
-    { id: 'bus-2', patente: 'EFGH-34', empresa: 'Cordillera Bus', capacidad: 38, estado: 'ACTIVO', activo: true, conductorId: 'driver-2', conductor: drivers[1], driver: drivers[1], createdAt: now, updatedAt: now },
+    { id: 'bus-1', patente: 'ABCD-12', empresa: 'Turismo Norte', estado: 'ACTIVO', driver: drivers[0], updatedAt: now },
+    { id: 'bus-2', patente: 'EFGH-34', empresa: 'Cordillera Bus', estado: 'ACTIVO', driver: drivers[1], updatedAt: now },
   ];
   const travels: Travel[] = [
     { id: 'travel-1', costo: 12000, divisa: 'CLP', duracionMinutos: 30, horaSalida: '08:30', diasOperacion: [1, 2, 3, 4, 5], activo: true, createdAt: now, updatedAt: now, ruta: rutas[0], bus: buses[0] },
@@ -63,13 +63,10 @@ export function getMockDb(): MockDatabase {
       };
       saveMockDb(db);
     }
-    db.buses = db.buses.map((bus) => {
-      const driver = db.drivers.find((item) => item.id === (bus.conductorId ?? bus.driver?.id ?? bus.conductor?.id));
-      if (driver && (!bus.driver || !bus.driver.telefono)) {
-        return { ...bus, driver, conductor: driver };
-      }
-      return bus;
-    });
+    db.buses = db.buses.map((bus) => ({
+      ...bus,
+      driver: db.drivers.find((item) => item.id === bus.driver?.id) ?? db.drivers[0],
+    }));
     return db;
   }
   const seed = createSeedData();

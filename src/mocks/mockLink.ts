@@ -6,7 +6,7 @@ import { getMockDb, saveMockDb } from './seedData';
 
 type ErrorCode = 'BAD_REQUEST' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'SERVICE_UNAVAILABLE' | 'TIMEOUT' | 'INTERNAL_SERVER_ERROR';
 
-const adminMutations = new Set(['createCity', 'updateCity', 'deleteCity', 'createRuta', 'updateRuta', 'deleteRuta', 'createBus', 'updateBus', 'changeBusStatus', 'deleteBus', 'createDriver', 'updateDriver', 'deleteDriver', 'createTravel', 'updateTravel', 'deleteTravel']);
+const adminMutations = new Set(['createCity', 'updateCity', 'deleteCity', 'createRuta', 'deleteRuta', 'createBus', 'changeBusStatus', 'createDriver', 'createTravel', 'updateTravel']);
 
 function errorPayload(code: ErrorCode, message: string, correlationId: string) {
   return { errors: [{ message, extensions: { code, correlationId } }] };
@@ -106,7 +106,7 @@ export const mockLink = new ApolloLink((operation) =>
           if (db.cities.some((city) => city.nombre.toLowerCase() === input.nombre.toLowerCase() && city.pais === input.pais)) {
             observer.next(errorPayload('BAD_REQUEST', 'La ciudad ya existe en el país indicado.', correlationId));
           } else {
-            const city = { id: `city-${Date.now()}`, nombre: input.nombre.trim(), pais: input.pais.trim(), region: input.region.trim(), activo: true };
+            const city = { id: `city-${Date.now()}`, nombre: input.nombre.trim(), pais: input.pais.trim(), region: input.region.trim() };
             db.cities.push(city);
             saveMockDb(db);
             observer.next({ data: { createCity: city } });
@@ -164,11 +164,6 @@ export const mockLink = new ApolloLink((operation) =>
               id: `ruta-${Date.now()}`,
               inicio,
               destino,
-              distanciaKm: 0,
-              duracionEstimadaMinutos: 0,
-              activa: true,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
             };
             db.rutas.push(ruta);
             saveMockDb(db);
@@ -200,7 +195,7 @@ export const mockLink = new ApolloLink((operation) =>
               observer.next(errorPayload('NOT_FOUND', 'El conductor seleccionado no fue encontrado.', correlationId));
             } else {
               const now = new Date().toISOString();
-              const bus = { id: `bus-${Date.now()}`, patente, empresa: input.empresa.trim(), capacidad: 40, estado: 'ACTIVO' as const, activo: true, conductorId: driver.id, conductor: driver, driver, createdAt: now, updatedAt: now };
+              const bus = { id: `bus-${Date.now()}`, patente, empresa: input.empresa.trim(), estado: 'ACTIVO' as const, driver, updatedAt: now };
               db.buses.push(bus);
               saveMockDb(db);
               observer.next({ data: { createBus: bus } });
@@ -214,7 +209,6 @@ export const mockLink = new ApolloLink((operation) =>
             observer.next(errorPayload('NOT_FOUND', 'El bus no fue encontrado.', correlationId));
           } else {
             bus.estado = estado;
-            bus.activo = estado === 'ACTIVO';
             bus.updatedAt = new Date().toISOString();
             if (estado === 'EN_MANTENCION' || estado === 'INACTIVO') {
               db.travels = db.travels.map((travel) =>
@@ -235,8 +229,7 @@ export const mockLink = new ApolloLink((operation) =>
           } else if (db.drivers.some((driver) => driver.rut.replace(/\./g, '').toUpperCase() === normalizedRut)) {
             observer.next(errorPayload('BAD_REQUEST', 'Ya existe un conductor con ese RUT.', correlationId));
           } else {
-            const now = new Date().toISOString();
-            const driver = { id: `driver-${Date.now()}`, nombre: input.nombre.trim(), telefono: input.telefono.trim(), rut: input.rut.trim(), licencia: undefined, activo: true, createdAt: now, updatedAt: now };
+            const driver = { id: `driver-${Date.now()}`, nombre: input.nombre.trim(), telefono: input.telefono.trim(), rut: input.rut.trim(), activo: true };
             db.drivers.push(driver);
             saveMockDb(db);
             observer.next({ data: { createDriver: driver } });

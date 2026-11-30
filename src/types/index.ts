@@ -5,7 +5,7 @@ export type RoleName = 'ADMIN' | 'USER';
 export interface Role {
   id: string;
   nombre: RoleName | string;
-  descripcion?: string;
+  descripcion: string | null;
 }
 
 export interface User {
@@ -19,7 +19,7 @@ export interface User {
 
 export interface AuthPayload {
   accessToken: string;
-  refreshToken: string;
+  refreshToken: string | null;
   expiresAt: string;
   user: User;
 }
@@ -28,19 +28,13 @@ export interface City {
   id: string;
   nombre: string;
   pais: string;
-  region?: string;
-  activo?: boolean;
+  region: string;
 }
 
 export interface Ruta {
   id: string;
   inicio: City;
   destino: City;
-  distanciaKm: number;
-  duracionEstimadaMinutos: number;
-  activa: boolean;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface Driver {
@@ -48,24 +42,16 @@ export interface Driver {
   nombre: string;
   telefono: string;
   rut: string;
-  licencia?: string;
   activo: boolean;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface Bus {
   id: string;
   patente: string;
   empresa: string;
-  capacidad: number;
   estado: BusStatus;
-  activo: boolean;
-  conductorId?: string;
-  conductor?: Driver;
-  driver?: Driver;
-  createdAt?: string;
-  updatedAt?: string;
+  driver: Driver;
+  updatedAt: string;
 }
 
 export interface Travel {
@@ -91,15 +77,8 @@ export interface OptimizationResult {
 export interface LoginInput { email: string; password: string }
 export interface RegisterInput { email: string; nombre: string; password: string }
 export interface CityInput { nombre: string; pais: string; region: string }
-export interface CreateCityInput { nombre: string; pais: string; region: string }
-export interface UpdateCityInput { nombre: string; pais: string; region: string }
-export interface CreateRutaInput { inicioId: string; destinoId: string; distanciaKm: number; duracionEstimadaMinutos: number; activa?: boolean }
-export interface UpdateRutaInput { inicioId?: string; destinoId?: string; distanciaKm?: number; duracionEstimadaMinutos?: number; activa?: boolean }
-export interface CreateBusInput { patente: string; empresa: string; capacidad: number; estado: BusStatus; activo?: boolean; conductorId?: string }
-export interface UpdateBusInput { patente?: string; empresa?: string; capacidad?: number; estado?: BusStatus; activo?: boolean; conductorId?: string }
+export interface RutaInput { inicioId: string; destinoId: string }
 export interface DriverInput { nombre: string; telefono: string; rut: string }
-export interface CreateDriverInput { nombre: string; telefono: string; rut: string }
-export interface UpdateDriverInput { nombre?: string; telefono?: string; rut?: string; activo?: boolean }
 export interface BusInput { patente: string; empresa: string; driverId: string }
 export interface CreateBusInput { patente: string; empresa: string; driverId: string }
 export interface TravelFilter { inicioId?: string; destinoId?: string; diaOperacion?: number; soloActivos?: boolean }

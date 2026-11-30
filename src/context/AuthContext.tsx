@@ -40,7 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const persistAuth = useCallback((payload: AuthPayload) => {
     localStorage.setItem('accessToken', payload.accessToken);
-    localStorage.setItem('refreshToken', payload.refreshToken);
+    if (payload.refreshToken) {
+      localStorage.setItem('refreshToken', payload.refreshToken);
+    } else {
+      localStorage.removeItem('refreshToken');
+    }
     localStorage.setItem('expiresAt', payload.expiresAt);
     localStorage.setItem('user', JSON.stringify(payload.user));
     setUser(payload.user);
