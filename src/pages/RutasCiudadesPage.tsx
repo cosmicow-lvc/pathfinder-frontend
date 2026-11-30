@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client/react';
+import { Link } from 'react-router-dom';
 import { useMemo, useState, type FormEvent } from 'react';
 import { AdminOnly } from '../components/ProtectedRoute';
 import { ConfirmModal } from '../components/ConfirmModal';
@@ -145,7 +146,7 @@ export function RutasCiudadesPage() {
             <div className="table-card">
               <table><thead><tr><th>Nombre</th><th>Región</th><th>País</th><AdminOnly><th>Acciones</th></AdminOnly></tr></thead>
                 <tbody>{cities.map((city) => (
-                  <tr key={city.id}><td>{city.nombre}</td><td>{city.region ?? '-'}</td><td>{city.pais}</td>
+                  <tr key={city.id}><td><Link className="detail-link" to={`/ciudades/${city.id}`}>{city.nombre}</Link></td><td>{city.region ?? '-'}</td><td>{city.pais}</td>
                     <AdminOnly><td><div className="row-actions"><button type="button" className="button secondary small" onClick={() => openEditCity(city)}>Editar</button><button type="button" className="button danger small" onClick={() => setConfirm({ type: 'city', id: city.id, name: city.nombre })}>Eliminar</button></div></td></AdminOnly>
                   </tr>
                 ))}</tbody>
@@ -167,7 +168,7 @@ export function RutasCiudadesPage() {
             <div className="table-card">
               <table><thead><tr><th>Origen</th><th>Destino</th><AdminOnly><th>Acciones</th></AdminOnly></tr></thead>
                 <tbody>{routes.map((ruta) => (
-                  <tr key={ruta.id}><td><strong>{ruta.inicio.nombre}</strong><small>{ruta.inicio.region}, {ruta.inicio.pais}</small></td><td><strong>{ruta.destino.nombre}</strong><small>{ruta.destino.region}, {ruta.destino.pais}</small></td>
+                  <tr key={ruta.id}><td><Link className="detail-link" to={`/rutas/${ruta.id}`}><strong>{ruta.inicio.nombre}</strong></Link><small>{ruta.inicio.region}, {ruta.inicio.pais}</small></td><td><strong>{ruta.destino.nombre}</strong><small>{ruta.destino.region}, {ruta.destino.pais}</small></td>
                     <AdminOnly><td><button type="button" className="button danger small" onClick={() => setConfirm({ type: 'route', id: ruta.id, name: `${ruta.inicio.nombre} → ${ruta.destino.nombre}` })}>Eliminar</button></td></AdminOnly>
                   </tr>
                 ))}</tbody>

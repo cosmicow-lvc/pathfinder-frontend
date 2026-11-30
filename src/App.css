@@ -66,6 +66,15 @@
 .row-actions { display: flex; gap: 7px; }
 .button.small { padding: 7px 9px; font-size: 12px; }
 .table-empty { padding: 28px; text-align: center; color: #667085; }
+.detail-link { color: #3157d5; text-decoration: none; }
+.detail-link:hover { text-decoration: underline; }
+.detail-page-actions { display: flex; justify-content: space-between; align-items: center; }
+.detail-card { background: #fff; border: 1px solid #e1e6ef; border-radius: 14px; padding: 20px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.detail-field { display: grid; gap: 5px; border: 1px solid #edf0f4; border-radius: 10px; padding: 14px; }
+.detail-field span { color: #98a2b3; font-size: 11px; text-transform: uppercase; }
+.detail-field strong { color: #172033; }
+.detail-nested { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .management-modal { display: grid; gap: 12px; }
 .management-modal h2 { margin: 0 0 4px; }
 .management-modal label { display: grid; gap: 6px; color: #344054; font-size: 13px; font-weight: 700; }

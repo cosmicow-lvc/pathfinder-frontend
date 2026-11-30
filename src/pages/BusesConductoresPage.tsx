@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client/react';
+import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { AdminOnly } from '../components/ProtectedRoute';
@@ -125,7 +126,7 @@ export function BusesConductoresPage() {
                 <thead><tr><th>Patente</th><th>Empresa</th><th>Conductor asignado</th><th>Estado</th><th>Última actualización</th><AdminOnly><th>Cambiar estado</th></AdminOnly></tr></thead>
                 <tbody>{buses.map((bus) => (
                   <tr key={bus.id}>
-                    <td><strong>{bus.patente}</strong></td>
+                    <td><Link className="detail-link" to={`/buses/${bus.id}`}><strong>{bus.patente}</strong></Link></td>
                     <td>{bus.empresa}</td>
                     <td>{bus.driver ? <><strong>{bus.driver.nombre}</strong><small>{bus.driver.rut}</small></> : <span>-</span>}</td>
                     <td><span className={`status-badge ${statusClass(bus.estado)}`}><StatusBadge active={bus.estado === 'ACTIVO'} status={bus.estado.replace('_', ' ')} /></span></td>

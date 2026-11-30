@@ -11,6 +11,7 @@ import { OptimizePage } from './pages/OptimizePage';
 import { TravelsPage } from './pages/TravelsPage';
 import { RutasCiudadesPage } from './pages/RutasCiudadesPage';
 import { BusesConductoresPage } from './pages/BusesConductoresPage';
+import { BusDetailPage, CityDetailPage, RouteDetailPage, TravelDetailPage } from './pages/DetailPages';
 
 export default function App() {
   return (
@@ -24,8 +25,12 @@ export default function App() {
                 <Route element={<Layout />}>
                   <Route path="/optimize" element={<OptimizePage />} />
                   <Route path="/travels" element={<TravelsPage />} />
+                  <Route path="/travels/:id" element={<TravelDetailPage />} />
                   <Route path="/rutas-ciudades" element={<RutasCiudadesPage />} />
+                  <Route path="/ciudades/:id" element={<CityDetailPage />} />
+                  <Route path="/rutas/:id" element={<RouteDetailPage />} />
                   <Route path="/buses-conductores" element={<BusesConductoresPage />} />
+                  <Route path="/buses/:id" element={<BusDetailPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<Navigate to="/optimize" replace />} />

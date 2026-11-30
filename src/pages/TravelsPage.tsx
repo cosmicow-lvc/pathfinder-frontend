@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client/react';
+import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { AdminOnly } from '../components/ProtectedRoute';
 import { useNotifications } from '../context/NotificationContext';
@@ -172,7 +173,7 @@ export function TravelsPage() {
         <div className="travel-grid">
           {travels.map((travel) => (
             <article className="travel-card" key={travel.id}>
-              <div className="travel-card-header"><div><span className="route-city">{travel.ruta.inicio.nombre}</span><span className="route-arrow">→</span><span className="route-city">{travel.ruta.destino.nombre}</span></div><span className={`status-badge ${travel.activo ? 'status-active' : 'status-inactive'}`}>{travel.activo ? 'Activo' : 'Inactivo'}</span></div>
+              <div className="travel-card-header"><div><Link className="detail-link" to={`/travels/${travel.id}`}><span className="route-city">{travel.ruta.inicio.nombre}</span><span className="route-arrow">→</span><span className="route-city">{travel.ruta.destino.nombre}</span></Link></div><span className={`status-badge ${travel.activo ? 'status-active' : 'status-inactive'}`}>{travel.activo ? 'Activo' : 'Inactivo'}</span></div>
               <div className="travel-details">
                 <div><span>Bus</span><strong>{travel.bus.patente}</strong><small>{travel.bus.empresa}</small></div>
                 <div><span>Horario</span><strong>{travel.horaSalida.slice(0, 5)}</strong><small>{formatDuration(travel.duracionMinutos)}</small></div>
