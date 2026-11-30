@@ -19,6 +19,14 @@ export const RUTAS_QUERY = gql`
     }
   }
 `;
+export const CITY_QUERY = gql`
+  query City($id: ID!) { city(id: $id) { id nombre pais region } }
+`;
+export const RUTA_QUERY = gql`
+  query Ruta($id: ID!) {
+    ruta(id: $id) { id inicio { id nombre pais region } destino { id nombre pais region } }
+  }
+`;
 export const CREATE_RUTA_MUTATION = gql`
   mutation CreateRuta($input: RutaInput!) { createRuta(input: $input) { id inicio { id nombre pais region } destino { id nombre pais region } } }
 `;

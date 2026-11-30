@@ -47,6 +47,7 @@ export function TravelsPage() {
   const cities = citiesResult.data?.cities ?? [];
   const routes = routesResult.data?.rutas ?? [];
   const buses = busesResult.data?.buses ?? [];
+  const activeBuses = buses.filter((bus) => bus.estado === 'ACTIVO');
 
   const openCreate = () => {
     setEditing(null);
@@ -98,6 +99,17 @@ export function TravelsPage() {
       notify({ type: 'error', title: 'Validación', message: 'Selecciona una ruta y un bus.' });
       return;
     }
+    if (!editing) {
+      const selectedBus = buses.find((bus) => bus.id === form.busId);
+      if (!selectedBus || selectedBus.estado !== 'ACTIVO') {
+        notify({ type: 'error', title: 'Validación', message: 'El viaje solo puede asignarse a un bus activo.' });
+        return;
+      }
+    }
+    if (editing && form.activo && editing.bus.estado !== 'ACTIVO') {
+      notify({ type: 'error', title: 'Validación', message: 'No puedes activar el viaje porque su bus no está activo.' });
+      return;
+    }
     try {
       if (editing) {
         await updateTravel({
@@ -128,6 +140,10 @@ export function TravelsPage() {
   };
 
   const toggleActive = async (travel: Travel) => {
+    if (!travel.activo && travel.bus.estado !== 'ACTIVO') {
+      notify({ type: 'error', title: 'Bus no activo', message: 'No puedes activar el viaje porque el bus asociado no está activo.' });
+      return;
+    }
     try {
       await updateTravel({ variables: { id: travel.id, input: { activo: !travel.activo } } });
       await travelResult.refetch();
@@ -180,7 +196,7 @@ export function TravelsPage() {
           <h2>{editing ? 'Editar viaje' : 'Crear viaje'}</h2>
           {!editing && <>
             <label>Ruta<select value={form.rutaId} onChange={(event) => setForm({ ...form, rutaId: event.target.value })}><option value="">Seleccionar ruta</option>{routes.map((ruta) => <option key={ruta.id} value={ruta.id}>{ruta.inicio.nombre} → {ruta.destino.nombre}</option>)}</select></label>
-            <label>Bus<select value={form.busId} onChange={(event) => setForm({ ...form, busId: event.target.value })}><option value="">Seleccionar bus</option>{buses.map((bus) => <option key={bus.id} value={bus.id}>{bus.patente} - {bus.empresa} ({bus.estado})</option>)}</select></label>
+            <label>Bus<select value={form.busId} onChange={(event) => setForm({ ...form, busId: event.target.value })}><option value="">Seleccionar bus activo</option>{activeBuses.map((bus) => <option key={bus.id} value={bus.id}>{bus.patente} - {bus.empresa}</option>)}</select></label>
             {form.busId && buses.find((bus) => bus.id === form.busId)?.estado !== 'ACTIVO' && <p className="bus-warning">Advertencia: este bus no está activo y el viaje será rechazado.</p>}
           </>}
           <div className="form-grid">

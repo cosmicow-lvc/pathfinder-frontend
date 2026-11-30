@@ -23,27 +23,27 @@ export function createSeedData(): MockDatabase {
     { id: 'user-standard', email: 'user@pathfinder.cl', nombre: 'Lucas Usuario', activo: true, roles: [roles[1]], createdAt: now },
   ];
   const cities: City[] = [
-    { id: 'city-coquimbo', nombre: 'Coquimbo', pais: 'Chile', region: 'Coquimbo' },
-    { id: 'city-serena', nombre: 'La Serena', pais: 'Chile', region: 'Coquimbo' },
-    { id: 'city-valpo', nombre: 'Valparaíso', pais: 'Chile', region: 'Valparaíso' },
-    { id: 'city-santiago', nombre: 'Santiago', pais: 'Chile', region: 'Metropolitana' },
+    { id: '1', nombre: 'Coquimbo', pais: 'Chile', region: 'Coquimbo' },
+    { id: '2', nombre: 'La Serena', pais: 'Chile', region: 'Coquimbo' },
+    { id: '3', nombre: 'Valparaíso', pais: 'Chile', region: 'Valparaíso' },
+    { id: '4', nombre: 'Santiago', pais: 'Chile', region: 'Metropolitana' },
   ];
   const rutas: Ruta[] = [
-    { id: 'ruta-1', inicio: cities[0], destino: cities[1] },
-    { id: 'ruta-2', inicio: cities[1], destino: cities[2] },
-    { id: 'ruta-3', inicio: cities[2], destino: cities[3] },
+    { id: '10000000-0000-4000-8000-000000000001', inicio: cities[0], destino: cities[1] },
+    { id: '10000000-0000-4000-8000-000000000002', inicio: cities[1], destino: cities[2] },
+    { id: '10000000-0000-4000-8000-000000000003', inicio: cities[2], destino: cities[3] },
   ];
   const drivers: Driver[] = [
     { id: 'driver-1', nombre: 'Pedro Rojas', telefono: '+56 9 6123 4567', rut: '12.345.678-5', activo: true },
     { id: 'driver-2', nombre: 'María González', telefono: '+56 9 6234 5678', rut: '14.234.567-8', activo: true },
   ];
   const buses: Bus[] = [
-    { id: 'bus-1', patente: 'ABCD-12', empresa: 'Turismo Norte', estado: 'ACTIVO', driver: drivers[0], updatedAt: now },
-    { id: 'bus-2', patente: 'EFGH-34', empresa: 'Cordillera Bus', estado: 'ACTIVO', driver: drivers[1], updatedAt: now },
+    { id: '20000000-0000-4000-8000-000000000001', patente: 'ABCD-12', empresa: 'Turismo Norte', estado: 'ACTIVO', driver: drivers[0], updatedAt: now },
+    { id: '20000000-0000-4000-8000-000000000002', patente: 'EFGH-34', empresa: 'Cordillera Bus', estado: 'ACTIVO', driver: drivers[1], updatedAt: now },
   ];
   const travels: Travel[] = [
-    { id: 'travel-1', costo: 12000, divisa: 'CLP', duracionMinutos: 30, horaSalida: '08:30', diasOperacion: [1, 2, 3, 4, 5], activo: true, createdAt: now, updatedAt: now, ruta: rutas[0], bus: buses[0] },
-    { id: 'travel-2', costo: 18500, divisa: 'CLP', duracionMinutos: 390, horaSalida: '22:15', diasOperacion: [1, 3, 5, 7], activo: true, createdAt: now, updatedAt: now, ruta: rutas[1], bus: buses[1] },
+    { id: '30000000-0000-4000-8000-000000000001', costo: 12000, divisa: 'CLP', duracionMinutos: 30, horaSalida: '08:30', diasOperacion: [1, 2, 3, 4, 5], activo: true, createdAt: now, updatedAt: now, ruta: rutas[0], bus: buses[0] },
+    { id: '30000000-0000-4000-8000-000000000002', costo: 18500, divisa: 'CLP', duracionMinutos: 390, horaSalida: '22:15', diasOperacion: [1, 3, 5, 7], activo: true, createdAt: now, updatedAt: now, ruta: rutas[1], bus: buses[1] },
   ];
   const credentials = {
     'admin@pathfinder.cl': 'admin123',

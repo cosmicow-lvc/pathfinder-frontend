@@ -21,7 +21,7 @@ export function getRuntimeEnv(): RuntimeEnv {
   const useMocksValue =
     runtime?.VITE_USE_MOCKS
     ?? import.meta.env.VITE_USE_MOCKS
-    ?? 'true';
+    ?? 'false';
 
   return {
     graphqlUrl: graphqlUrl.trim(),

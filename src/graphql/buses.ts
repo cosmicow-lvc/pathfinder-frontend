@@ -8,6 +8,14 @@ export const BUSES_QUERY = gql`
     }
   }
 `;
+export const BUS_QUERY = gql`
+  query Bus($id: ID!) {
+    bus(id: $id) {
+      id patente empresa estado updatedAt
+      driver { id nombre telefono rut activo }
+    }
+  }
+`;
 export const DRIVERS_QUERY = gql`
   query Drivers {
     drivers { id nombre telefono rut activo }

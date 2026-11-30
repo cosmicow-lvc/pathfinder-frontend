@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Por defecto, el proyecto puede usar datos simulados mediante `.env`:
+El proyecto puede usar datos simulados mediante `.env` para desarrollo local:
 
 ```env
 VITE_GRAPHQL_URL=http://localhost:3000/graphql

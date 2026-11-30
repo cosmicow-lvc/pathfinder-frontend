@@ -2,7 +2,8 @@ import { useLazyQuery, useQuery } from '@apollo/client/react';
 import { useState, type FormEvent } from 'react';
 import { CITIES_QUERY } from '../graphql/rutas';
 import { OPTIMIZE_MUTATION } from '../graphql/optimizer';
-import type { City, OptimizationCriteria, OptimizationResult, Travel } from '../types';
+import type { City, OptimizationCriteria, OptimizationResult, Ruta, Travel } from '../types';
+import { RUTAS_QUERY } from '../graphql/rutas';
 import { formatCurrency, formatDuration, formatWeekDay } from '../utils/formatters';
 
 const criteriaOptions: { value: OptimizationCriteria; title: string; description: string; icon: string }[] = [
@@ -17,6 +18,11 @@ export function OptimizePage() {
   const [criterio, setCriterio] = useState<OptimizationCriteria>('BALANCED');
   const [errorMessage, setErrorMessage] = useState('');
   const citiesResult = useQuery<{ cities: City[] }>(CITIES_QUERY, { variables: { pais: undefined } });
+  const routesResult = useQuery<{ rutas: Ruta[] }>(RUTAS_QUERY, { variables: { inicioId: inicioId || undefined, destinoId: undefined } });
+  const destinationIds = new Set((routesResult.data?.rutas ?? []).map((ruta) => ruta.destino.id));
+  const availableDestinations = inicioId
+    ? (citiesResult.data?.cities ?? []).filter((city) => city.id !== inicioId && destinationIds.has(city.id))
+    : [];
   const [optimize, optimizeState] = useLazyQuery<{ optimizeRoute: OptimizationResult }>(OPTIMIZE_MUTATION, { fetchPolicy: 'network-only' });
   const result = optimizeState.data?.optimizeRoute;
 
@@ -37,7 +43,8 @@ export function OptimizePage() {
   };
 
   const invertCities = () => {
-    setInicioId(destinoId);
+    const nextOrigin = destinoId;
+    setInicioId(nextOrigin);
     setDestinoId(inicioId);
   };
 
@@ -47,11 +54,11 @@ export function OptimizePage() {
       <form className="optimizer-panel" onSubmit={(event) => void submit(event)}>
         <div className="route-selectors">
           <label>Ciudad de origen
-            <select value={inicioId} onChange={(event) => setInicioId(event.target.value)}><option value="">Seleccionar origen</option>{(citiesResult.data?.cities ?? []).map((city) => <option key={city.id} value={city.id}>{city.nombre}</option>)}</select>
+            <select value={inicioId} onChange={(event) => { setInicioId(event.target.value); setDestinoId(''); }}><option value="">Seleccionar origen</option>{(citiesResult.data?.cities ?? []).map((city) => <option key={city.id} value={city.id}>{city.nombre}</option>)}</select>
           </label>
           <button type="button" className="invert-button" onClick={invertCities} aria-label="Invertir origen y destino">⇄</button>
           <label>Ciudad de destino
-            <select value={destinoId} onChange={(event) => setDestinoId(event.target.value)}><option value="">Seleccionar destino</option>{(citiesResult.data?.cities ?? []).map((city) => <option key={city.id} value={city.id}>{city.nombre}</option>)}</select>
+            <select value={destinoId} onChange={(event) => setDestinoId(event.target.value)} disabled={!inicioId}><option value="">Seleccionar destino</option>{availableDestinations.map((city) => <option key={city.id} value={city.id}>{city.nombre}</option>)}</select>
           </label>
         </div>
         <fieldset className="criteria-fieldset">

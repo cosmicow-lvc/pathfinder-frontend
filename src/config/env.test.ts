@@ -27,4 +27,11 @@ describe('runtime environment', () => {
 
     expect(getRuntimeEnv().useMocks).toBe(true);
   });
+
+  it('defaults to real BFF integration when runtime variables are absent', () => {
+    expect(getRuntimeEnv()).toEqual({
+      graphqlUrl: 'http://localhost:3000/graphql',
+      useMocks: false,
+    });
+  });
 });

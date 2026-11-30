@@ -68,6 +68,7 @@ export function RutasCiudadesPage() {
       if (editingCity) await updateCity({ variables: { id: editingCity.id, input: cityForm } });
       else await createCity({ variables: { input: cityForm } });
       await citiesResult.refetch({ pais: country || undefined });
+      await allCitiesResult.refetch({ pais: undefined });
       await routesResult.refetch();
       setCityModalOpen(false);
       notify({ type: 'success', title: 'Ciudad guardada', message: 'Los cambios se aplicaron correctamente.' });
@@ -104,6 +105,7 @@ export function RutasCiudadesPage() {
       if (confirm.type === 'city') {
         await deleteCity({ variables: { id: confirm.id } });
         await citiesResult.refetch({ pais: country || undefined });
+        await allCitiesResult.refetch({ pais: undefined });
         await routesResult.refetch();
       } else {
         await deleteRuta({ variables: { id: confirm.id } });

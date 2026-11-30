@@ -29,6 +29,7 @@ export function BusesConductoresPage() {
 
   const buses = busesResult.data?.buses ?? [];
   const drivers = driversResult.data?.drivers ?? [];
+  const activeDrivers = drivers.filter((driver) => driver.activo);
 
   const submitBus = async (event: FormEvent) => {
     event.preventDefault();
@@ -160,7 +161,7 @@ export function BusesConductoresPage() {
           <h2>Crear bus</h2>
           <label>Patente<input value={busForm.patente} onChange={(event) => setBusForm({ ...busForm, patente: event.target.value.toUpperCase() })} placeholder="ABCD-12" /></label>
           <label>Empresa<input value={busForm.empresa} onChange={(event) => setBusForm({ ...busForm, empresa: event.target.value })} /></label>
-          <label>Conductor<select value={busForm.driverId} onChange={(event) => setBusForm({ ...busForm, driverId: event.target.value })}><option value="">Seleccionar conductor</option>{drivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.nombre} - {driver.rut}</option>)}</select></label>
+          <label>Conductor<select value={busForm.driverId} onChange={(event) => setBusForm({ ...busForm, driverId: event.target.value })}><option value="">Seleccionar conductor activo</option>{activeDrivers.map((driver) => <option key={driver.id} value={driver.id}>{driver.nombre} - {driver.rut}</option>)}</select></label>
           <div className="modal-actions"><button type="button" className="button secondary" onClick={() => setBusModalOpen(false)}>Cancelar</button><button type="submit" className="button primary" disabled={createBusState.loading}>Crear bus</button></div>
         </form></div>
       )}

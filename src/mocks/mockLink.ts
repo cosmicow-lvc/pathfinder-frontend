@@ -101,12 +101,17 @@ export const mockLink = new ApolloLink((operation) =>
           const pais = variables.pais as string | undefined;
           const cities = pais ? db.cities.filter((city) => city.pais === pais) : db.cities;
           observer.next({ data: { cities } });
+        } else if (name === 'City') {
+          const id = variables.id as string;
+          const city = db.cities.find((item) => item.id === id);
+          observer.next(city ? { data: { city } } : errorPayload('NOT_FOUND', 'La ciudad no fue encontrada.', correlationId));
         } else if (name === 'CreateCity') {
           const input = variables.input as { nombre: string; pais: string; region: string };
           if (db.cities.some((city) => city.nombre.toLowerCase() === input.nombre.toLowerCase() && city.pais === input.pais)) {
             observer.next(errorPayload('BAD_REQUEST', 'La ciudad ya existe en el país indicado.', correlationId));
           } else {
-            const city = { id: `city-${Date.now()}`, nombre: input.nombre.trim(), pais: input.pais.trim(), region: input.region.trim() };
+            const numericIds = db.cities.map((city) => Number(city.id)).filter(Number.isInteger);
+            const city = { id: String(Math.max(0, ...numericIds) + 1), nombre: input.nombre.trim(), pais: input.pais.trim(), region: input.region.trim() };
             db.cities.push(city);
             saveMockDb(db);
             observer.next({ data: { createCity: city } });
@@ -149,6 +154,10 @@ export const mockLink = new ApolloLink((operation) =>
           if (inicioId) rutas = rutas.filter((ruta) => ruta.inicio.id === inicioId);
           if (destinoId) rutas = rutas.filter((ruta) => ruta.destino.id === destinoId);
           observer.next({ data: { rutas } });
+        } else if (name === 'Ruta') {
+          const id = variables.id as string;
+          const ruta = db.rutas.find((item) => item.id === id);
+          observer.next(ruta ? { data: { ruta } } : errorPayload('NOT_FOUND', 'La ruta no fue encontrada.', correlationId));
         } else if (name === 'CreateRuta') {
           const input = variables.input as { inicioId: string; destinoId: string };
           const inicio = db.cities.find((city) => city.id === input.inicioId);
@@ -161,7 +170,7 @@ export const mockLink = new ApolloLink((operation) =>
             observer.next(errorPayload('BAD_REQUEST', 'La ruta ya existe.', correlationId));
           } else {
             const ruta = {
-              id: `ruta-${Date.now()}`,
+              id: `00000000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
               inicio,
               destino,
             };
@@ -184,6 +193,10 @@ export const mockLink = new ApolloLink((operation) =>
           const estado = variables.estado as string | undefined;
           const buses = estado && estado !== 'TODOS' ? db.buses.filter((bus) => bus.estado === estado) : db.buses;
           observer.next({ data: { buses } });
+        } else if (name === 'Bus') {
+          const id = variables.id as string;
+          const bus = db.buses.find((item) => item.id === id);
+          observer.next(bus ? { data: { bus } } : errorPayload('NOT_FOUND', 'El bus no fue encontrado.', correlationId));
         } else if (name === 'CreateBus') {
           const input = variables.input as { patente: string; empresa: string; driverId: string };
           const patente = input.patente.trim().toUpperCase();
@@ -193,9 +206,11 @@ export const mockLink = new ApolloLink((operation) =>
             const driver = db.drivers.find((item) => item.id === input.driverId);
             if (!driver) {
               observer.next(errorPayload('NOT_FOUND', 'El conductor seleccionado no fue encontrado.', correlationId));
+            } else if (!driver.activo) {
+              observer.next(errorPayload('BAD_REQUEST', 'El conductor seleccionado no está activo.', correlationId));
             } else {
               const now = new Date().toISOString();
-              const bus = { id: `bus-${Date.now()}`, patente, empresa: input.empresa.trim(), estado: 'ACTIVO' as const, driver, updatedAt: now };
+              const bus = { id: `20000000-0000-4000-8000-${String(Date.now()).slice(-12)}`, patente, empresa: input.empresa.trim(), estado: 'ACTIVO' as const, driver, updatedAt: now };
               db.buses.push(bus);
               saveMockDb(db);
               observer.next({ data: { createBus: bus } });
@@ -242,6 +257,10 @@ export const mockLink = new ApolloLink((operation) =>
           if (filter.diaOperacion) travels = travels.filter((travel) => travel.diasOperacion.includes(filter.diaOperacion!));
           if (filter.soloActivos !== false) travels = travels.filter((travel) => travel.activo);
           observer.next({ data: { travels } });
+        } else if (name === 'Travel') {
+          const id = variables.id as string;
+          const travel = db.travels.find((item) => item.id === id);
+          observer.next(travel ? { data: { travel } } : errorPayload('NOT_FOUND', 'El viaje no fue encontrado.', correlationId));
         } else if (name === 'CreateTravel') {
           const input = variables.input as { rutaId: string; busId: string; costo: number; divisa: string; duracionMinutos: number; horaSalida: string; diasOperacion: number[] };
           const ruta = db.rutas.find((item) => item.id === input.rutaId);
@@ -255,7 +274,7 @@ export const mockLink = new ApolloLink((operation) =>
           } else {
             const now = new Date().toISOString();
             const travel = {
-              id: `travel-${Date.now()}`,
+              id: `30000000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
               costo: input.costo,
               divisa: input.divisa,
               duracionMinutos: input.duracionMinutos,
