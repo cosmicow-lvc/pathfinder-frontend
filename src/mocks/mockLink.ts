@@ -245,6 +245,56 @@ export const mockLink = new ApolloLink((operation) =>
           if (filter.diaOperacion) travels = travels.filter((travel) => travel.diasOperacion.includes(filter.diaOperacion!));
           if (filter.soloActivos !== false) travels = travels.filter((travel) => travel.activo);
           observer.next({ data: { travels } });
+        } else if (name === 'CreateTravel') {
+          const input = variables.input as { rutaId: string; busId: string; costo: number; divisa: string; duracionMinutos: number; horaSalida: string; diasOperacion: number[] };
+          const ruta = db.rutas.find((item) => item.id === input.rutaId);
+          const bus = db.buses.find((item) => item.id === input.busId);
+          if (!bus || bus.estado !== 'ACTIVO') {
+            observer.next(errorPayload('BAD_REQUEST', 'El bus no está activo', correlationId));
+          } else if (!ruta) {
+            observer.next(errorPayload('NOT_FOUND', 'La ruta seleccionada no fue encontrada.', correlationId));
+          } else if (!Number.isInteger(input.costo) || input.costo < 0 || !Number.isInteger(input.duracionMinutos) || input.duracionMinutos < 1 || !input.diasOperacion?.length) {
+            observer.next(errorPayload('BAD_REQUEST', 'Los datos del viaje no son válidos.', correlationId));
+          } else {
+            const now = new Date().toISOString();
+            const travel = {
+              id: `travel-${Date.now()}`,
+              costo: input.costo,
+              divisa: input.divisa,
+              duracionMinutos: input.duracionMinutos,
+              horaSalida: input.horaSalida,
+              diasOperacion: [...new Set(input.diasOperacion)].sort((a, b) => a - b),
+              activo: true,
+              createdAt: now,
+              updatedAt: now,
+              ruta,
+              bus,
+            };
+            db.travels.push(travel);
+            saveMockDb(db);
+            observer.next({ data: { createTravel: travel } });
+          }
+        } else if (name === 'UpdateTravel') {
+          const id = variables.id as string;
+          const input = variables.input as { costo?: number; divisa?: string; duracionMinutos?: number; horaSalida?: string; diasOperacion?: number[]; activo?: boolean };
+          const travel = db.travels.find((item) => item.id === id);
+          if (!travel) {
+            observer.next(errorPayload('NOT_FOUND', 'El viaje no fue encontrado.', correlationId));
+          } else {
+            const currentBus = db.buses.find((item) => item.id === travel.bus.id);
+            if (input.activo === true && (!currentBus || currentBus.estado !== 'ACTIVO')) {
+              observer.next(errorPayload('BAD_REQUEST', 'El bus no está activo', correlationId));
+            } else if (input.diasOperacion && input.diasOperacion.length === 0) {
+              observer.next(errorPayload('BAD_REQUEST', 'Debes seleccionar al menos un día de operación.', correlationId));
+            } else {
+              Object.assign(travel, input, {
+                diasOperacion: input.diasOperacion ? [...new Set(input.diasOperacion)].sort((a, b) => a - b) : travel.diasOperacion,
+                updatedAt: new Date().toISOString(),
+              });
+              saveMockDb(db);
+              observer.next({ data: { updateTravel: travel } });
+            }
+          }
         } else if (name === 'OptimizeRoute') {
           const input = variables.input as { originCityId: string; destinationCityId: string; criteria: string };
           const origin = db.cities.find((city) => city.id === input.originCityId) ?? db.cities[0];
