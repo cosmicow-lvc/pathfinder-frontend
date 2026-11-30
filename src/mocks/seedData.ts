@@ -34,12 +34,12 @@ export function createSeedData(): MockDatabase {
     { id: 'ruta-3', inicio: cities[2], destino: cities[3], distanciaKm: 120, duracionEstimadaMinutos: 110, activa: true, createdAt: now, updatedAt: now },
   ];
   const drivers: Driver[] = [
-    { id: 'driver-1', nombre: 'Pedro Rojas', rut: '12.345.678-5', licencia: 'A2', activo: true, createdAt: now, updatedAt: now },
-    { id: 'driver-2', nombre: 'María González', rut: '14.234.567-8', licencia: 'A2', activo: true, createdAt: now, updatedAt: now },
+    { id: 'driver-1', nombre: 'Pedro Rojas', telefono: '+56 9 6123 4567', rut: '12.345.678-5', licencia: 'A2', activo: true, createdAt: now, updatedAt: now },
+    { id: 'driver-2', nombre: 'María González', telefono: '+56 9 6234 5678', rut: '14.234.567-8', licencia: 'A2', activo: true, createdAt: now, updatedAt: now },
   ];
   const buses: Bus[] = [
-    { id: 'bus-1', patente: 'ABCD-12', empresa: 'Turismo Norte', capacidad: 42, estado: 'ACTIVO', activo: true, conductorId: 'driver-1', conductor: drivers[0], createdAt: now, updatedAt: now },
-    { id: 'bus-2', patente: 'EFGH-34', empresa: 'Cordillera Bus', capacidad: 38, estado: 'ACTIVO', activo: true, conductorId: 'driver-2', conductor: drivers[1], createdAt: now, updatedAt: now },
+    { id: 'bus-1', patente: 'ABCD-12', empresa: 'Turismo Norte', capacidad: 42, estado: 'ACTIVO', activo: true, conductorId: 'driver-1', conductor: drivers[0], driver: drivers[0], createdAt: now, updatedAt: now },
+    { id: 'bus-2', patente: 'EFGH-34', empresa: 'Cordillera Bus', capacidad: 38, estado: 'ACTIVO', activo: true, conductorId: 'driver-2', conductor: drivers[1], driver: drivers[1], createdAt: now, updatedAt: now },
   ];
   const travels: Travel[] = [
     { id: 'travel-1', costo: 12000, divisa: 'CLP', duracionMinutos: 30, horaSalida: '08:30', diasOperacion: [1, 2, 3, 4, 5], activo: true, createdAt: now, updatedAt: now, ruta: rutas[0], bus: buses[0] },
@@ -63,6 +63,13 @@ export function getMockDb(): MockDatabase {
       };
       saveMockDb(db);
     }
+    db.buses = db.buses.map((bus) => {
+      const driver = db.drivers.find((item) => item.id === (bus.conductorId ?? bus.driver?.id ?? bus.conductor?.id));
+      if (driver && (!bus.driver || !bus.driver.telefono)) {
+        return { ...bus, driver, conductor: driver };
+      }
+      return bus;
+    });
     return db;
   }
   const seed = createSeedData();

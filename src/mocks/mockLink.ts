@@ -182,9 +182,61 @@ export const mockLink = new ApolloLink((operation) =>
             observer.next({ data: { deleteRuta: true } });
           }
         } else if (name === 'Buses') {
-          observer.next({ data: { buses: db.buses } });
+          const estado = variables.estado as string | undefined;
+          const buses = estado && estado !== 'TODOS' ? db.buses.filter((bus) => bus.estado === estado) : db.buses;
+          observer.next({ data: { buses } });
+        } else if (name === 'CreateBus') {
+          const input = variables.input as { patente: string; empresa: string; driverId: string };
+          const patente = input.patente.trim().toUpperCase();
+          if (db.buses.some((bus) => bus.patente.toUpperCase() === patente)) {
+            observer.next(errorPayload('BAD_REQUEST', 'Ya existe un bus con esa patente.', correlationId));
+          } else {
+            const driver = db.drivers.find((item) => item.id === input.driverId);
+            if (!driver) {
+              observer.next(errorPayload('NOT_FOUND', 'El conductor seleccionado no fue encontrado.', correlationId));
+            } else {
+              const now = new Date().toISOString();
+              const bus = { id: `bus-${Date.now()}`, patente, empresa: input.empresa.trim(), capacidad: 40, estado: 'ACTIVO' as const, activo: true, conductorId: driver.id, conductor: driver, driver, createdAt: now, updatedAt: now };
+              db.buses.push(bus);
+              saveMockDb(db);
+              observer.next({ data: { createBus: bus } });
+            }
+          }
+        } else if (name === 'ChangeBusStatus') {
+          const id = variables.id as string;
+          const estado = variables.estado as 'ACTIVO' | 'EN_MANTENCION' | 'INACTIVO';
+          const bus = db.buses.find((item) => item.id === id);
+          if (!bus) {
+            observer.next(errorPayload('NOT_FOUND', 'El bus no fue encontrado.', correlationId));
+          } else {
+            bus.estado = estado;
+            bus.activo = estado === 'ACTIVO';
+            bus.updatedAt = new Date().toISOString();
+            if (estado === 'EN_MANTENCION' || estado === 'INACTIVO') {
+              db.travels = db.travels.map((travel) =>
+                travel.bus.id === id ? { ...travel, activo: false, updatedAt: new Date().toISOString() } : travel,
+              );
+            }
+            saveMockDb(db);
+            observer.next({ data: { changeBusStatus: bus } });
+          }
         } else if (name === 'Drivers') {
           observer.next({ data: { drivers: db.drivers } });
+        } else if (name === 'CreateDriver') {
+          const input = variables.input as { nombre: string; telefono: string; rut: string };
+          const normalizedRut = input.rut.trim().replace(/\./g, '').toUpperCase();
+          const rutFormat = /^(\d{7,8})-[\dK]$/;
+          if (!rutFormat.test(normalizedRut) && !/^(\d{1,2}\.\d{3}\.\d{3}-[\dK])$/.test(input.rut.trim().toUpperCase())) {
+            observer.next(errorPayload('BAD_REQUEST', 'El RUT debe tener formato chileno válido, por ejemplo 12.345.678-9.', correlationId));
+          } else if (db.drivers.some((driver) => driver.rut.replace(/\./g, '').toUpperCase() === normalizedRut)) {
+            observer.next(errorPayload('BAD_REQUEST', 'Ya existe un conductor con ese RUT.', correlationId));
+          } else {
+            const now = new Date().toISOString();
+            const driver = { id: `driver-${Date.now()}`, nombre: input.nombre.trim(), telefono: input.telefono.trim(), rut: input.rut.trim(), licencia: undefined, activo: true, createdAt: now, updatedAt: now };
+            db.drivers.push(driver);
+            saveMockDb(db);
+            observer.next({ data: { createDriver: driver } });
+          }
         } else if (name === 'Travels') {
           const filter = (variables.filter as { inicioId?: string; destinoId?: string; diaOperacion?: number; soloActivos?: boolean }) ?? {};
           let travels = [...db.travels];

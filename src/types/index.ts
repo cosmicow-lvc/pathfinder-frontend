@@ -1,4 +1,4 @@
-export type BusStatus = 'ACTIVO' | 'EN_MANTENCION' | 'FUERA_DE_SERVICIO';
+export type BusStatus = 'ACTIVO' | 'EN_MANTENCION' | 'INACTIVO';
 export type OptimizationCriteria = 'DISTANCE' | 'TIME' | 'COST';
 export type RoleName = 'ADMIN' | 'USER';
 
@@ -46,8 +46,9 @@ export interface Ruta {
 export interface Driver {
   id: string;
   nombre: string;
+  telefono: string;
   rut: string;
-  licencia: string;
+  licencia?: string;
   activo: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -62,6 +63,7 @@ export interface Bus {
   activo: boolean;
   conductorId?: string;
   conductor?: Driver;
+  driver?: Driver;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -104,8 +106,11 @@ export interface CreateRutaInput { inicioId: string; destinoId: string; distanci
 export interface UpdateRutaInput { inicioId?: string; destinoId?: string; distanciaKm?: number; duracionEstimadaMinutos?: number; activa?: boolean }
 export interface CreateBusInput { patente: string; empresa: string; capacidad: number; estado: BusStatus; activo?: boolean; conductorId?: string }
 export interface UpdateBusInput { patente?: string; empresa?: string; capacidad?: number; estado?: BusStatus; activo?: boolean; conductorId?: string }
-export interface CreateDriverInput { nombre: string; rut: string; licencia: string; activo?: boolean }
-export interface UpdateDriverInput { nombre?: string; rut?: string; licencia?: string; activo?: boolean }
+export interface DriverInput { nombre: string; telefono: string; rut: string }
+export interface CreateDriverInput { nombre: string; telefono: string; rut: string }
+export interface UpdateDriverInput { nombre?: string; telefono?: string; rut?: string; activo?: boolean }
+export interface BusInput { patente: string; empresa: string; driverId: string }
+export interface CreateBusInput { patente: string; empresa: string; driverId: string }
 export interface TravelFilter { inicioId?: string; destinoId?: string; diaOperacion?: number; soloActivos?: boolean }
 export interface CreateTravelInput { rutaId: string; busId: string; costo: number; divisa: string; duracionMinutos: number; horaSalida: string; diasOperacion: number[] }
 export interface UpdateTravelInput { costo?: number; divisa?: string; duracionMinutos?: number; horaSalida?: string; diasOperacion?: number[]; activo?: boolean }
